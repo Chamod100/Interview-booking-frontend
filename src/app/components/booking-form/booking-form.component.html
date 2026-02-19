@@ -1,0 +1,99 @@
+<div class="min-h-screen bg-[#F1F5F9] p-4 md:p-8 font-sans">
+  <div class="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    
+    <aside class="lg:col-span-3 bg-[#0F172A] rounded-[2.5rem] p-8 text-white shadow-2xl min-h-[700px] flex flex-col">
+      <div class="flex-1">
+        <h3 class="text-blue-400 font-black uppercase text-[10px] tracking-[0.3em] mb-12 text-center">Schedule Agenda</h3>
+        
+        <div class="space-y-10">
+          <div class="text-center">
+            <p class="text-slate-500 text-[10px] font-black uppercase mb-3">Pick Interview Date</p>
+            <input type="date" [(ngModel)]="selectedDate" (change)="onDateChange()" 
+                   class="w-full bg-slate-800 border-none rounded-2xl p-4 text-white font-bold outline-none ring-1 ring-slate-700 focus:ring-2 focus:ring-blue-500 transition-all cursor-pointer">
+          </div>
+
+          <div class="bg-slate-800/50 rounded-3xl p-6 border border-slate-700/50">
+            <p class="text-slate-500 text-[10px] font-black uppercase mb-4">Selected Slot</p>
+            <div *ngIf="selectedSlot">
+              <p class="text-3xl font-black text-blue-400">{{ selectedSlot.startTime | date:'HH:mm' }}</p>
+              <p class="text-[11px] text-slate-400 mt-2 font-medium">{{ selectedSlot.interviewerName }}</p>
+            </div>
+            <p *ngIf="!selectedSlot" class="text-xs text-slate-500 italic">No slot selected yet.</p>
+          </div>
+        </div>
+      </div>
+      <p class="text-[9px] text-slate-600 font-bold uppercase tracking-widest text-center mt-10">© 2026 Interview Pro</p>
+    </aside>
+
+    <div class="lg:col-span-4 bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-200 h-full">
+      <div class="mb-8">
+        <h4 class="text-2xl font-black text-slate-800 tracking-tighter">Available Intervals</h4>
+        <p class="text-slate-400 text-xs mt-1 font-medium">Click to select a 30-minute session.</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mb-10 overflow-y-auto max-h-[300px] pr-2 custom-scroll">
+        <div *ngFor="let s of slots" 
+             (click)="!s.booked && !isExpired(s.startTime) && selectedSlot = s"
+             [ngClass]="{
+                'bg-blue-600 text-white shadow-xl scale-[1.02]': selectedSlot?.id === s.id,
+                'bg-slate-50 text-slate-700 hover:bg-white hover:shadow-md border border-transparent hover:border-blue-100': !s.booked && !isExpired(s.startTime) && selectedSlot?.id !== s.id,
+                'bg-slate-100 text-slate-300 opacity-50 cursor-not-allowed': s.booked || isExpired(s.startTime)
+             }"
+             class="p-4 rounded-2xl transition-all duration-200 cursor-pointer text-center group">
+          <p class="text-sm font-black">{{ s.startTime | date:'HH:mm' }}</p>
+          <p class="text-[8px] uppercase font-bold opacity-60 mt-1">
+            {{ s.booked ? 'Booked' : (isExpired(s.startTime) ? 'Expired' : 'Available') }}
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-4 border-t border-slate-100 pt-8">
+        <div class="relative">
+          <input type="text" [(ngModel)]="newName" placeholder="Candidate Full Name" 
+                 class="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:border-blue-500 focus:bg-white outline-none text-sm transition-all font-medium">
+        </div>
+        <div class="relative">
+          <input type="email" [(ngModel)]="newEmail" placeholder="Email Address" 
+                 class="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:border-blue-500 focus:bg-white outline-none text-sm transition-all font-medium">
+        </div>
+        <button (click)="confirmBooking()" 
+                [disabled]="!selectedSlot || !newName || !newEmail"
+                class="w-full py-5 bg-blue-600 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] hover:bg-blue-700 disabled:bg-slate-100 disabled:text-slate-300 transition-all shadow-xl shadow-blue-100 mt-4">
+          Confirm Interview
+        </button>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 flex flex-col h-full">
+      <div class="flex items-center justify-between mb-8 px-4">
+        <h4 class="text-[11px] font-black text-slate-400 uppercase tracking-[0.3em]">Today's Full Agenda</h4>
+        <span class="bg-blue-100 text-blue-600 px-4 py-1.5 rounded-full text-[9px] font-black uppercase">
+          {{ slots.length }} Sessions Total
+        </span>
+      </div>
+
+      <div class="space-y-4 overflow-y-auto max-h-[700px] pr-2 custom-scroll">
+        <div *ngFor="let s of slots" 
+             [ngClass]="s.booked ? 'border-red-100 bg-red-50/20' : 'border-white bg-white shadow-sm'"
+             class="flex items-center justify-between p-6 rounded-[2.5rem] border transition-all hover:shadow-lg">
+          <div class="flex items-center gap-6">
+            <span [ngClass]="s.booked ? 'text-red-500' : 'text-blue-600'" class="text-xl font-black">{{ s.startTime | date:'HH:mm' }}</span>
+            <div class="h-8 w-[1px] bg-slate-100"></div>
+            <div>
+              <p class="text-sm font-bold text-slate-800">{{ s.interviewerName }}</p>
+              <p class="text-[9px] text-slate-400 font-bold uppercase tracking-tight">Technical Interview Panel</p>
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-3">
+             <span [ngClass]="s.booked ? 'bg-red-100 text-red-600' : (isExpired(s.startTime) ? 'bg-slate-100 text-slate-400' : 'bg-emerald-100 text-emerald-600')" 
+                  class="px-4 py-1.5 rounded-full text-[9px] font-black uppercase">
+              {{ s.booked ? 'Reserved' : (isExpired(s.startTime) ? 'Expired' : 'Ready') }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
